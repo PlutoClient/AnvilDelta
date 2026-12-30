@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>AnvilDelta · World backups</title>
+<style>
+:root { --accent:#63e4cc }
+* { box-sizing:border-box }
+:root { color-scheme:dark; --ink:#f1f5f8; --muted:#a8b7c3; --line:#303c49; --paper:#151c26; --deep:#0b1017; }
+body { margin:0; background:var(--deep); color:var(--ink); font:15px/1.55 system-ui,sans-serif; }
+main { max-width:1190px; margin:auto; padding:28px 4% 54px; }
+header,footer,.row { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px }
+header { border-bottom:1px solid var(--line); padding-bottom:22px }
+.brand { display:flex; align-items:center; gap:13px; font-weight:760; font-size:21px; letter-spacing:-.7px }
+.brand svg { width:35px; height:35px; fill:var(--accent) }
+.tag,small,th,.badge,footer { font:600 11px/1.6 ui-monospace,monospace; letter-spacing:1.35px; text-transform:uppercase; color:var(--muted); }
+.tag { color:var(--accent) }
+.intro { margin:36px 0 26px }
+h1,h2,h3,p { margin:0 }
+h1 { font-size:clamp(32px,4.5vw,56px); line-height:1.08; letter-spacing:-.045em; margin:10px 0 14px }
+h2 { font-size:19px; letter-spacing:-.4px }
+h3 { font-size:16px; margin:15px 0 6px }
+p,footer { color:var(--muted); max-width:73ch }
+.split { display:grid; grid-template-columns:minmax(270px, 35%) minmax(0,1fr); align-items:start; gap:20px }
+section { background:var(--paper); border-radius:14px; border:1px solid var(--line); padding:21px; min-width:0 }
+section+section { margin-top:18px }
+.split>section { margin:0 }
+.flow>*+* { margin-top:16px }
+button,input,textarea,select { color:inherit; font:inherit; border-radius:7px; border:1px solid #435261; background:var(--deep); padding:9px 11px; max-width:100%; }
+button,.pick { display:inline-block; font-size:14px; font-weight:650; cursor:pointer; background:#23303e; padding:9px 14px; border:1px solid #3c4a5a; border-radius:8px; color:var(--ink) }
+button:hover,.pick:hover { border-color:var(--accent); filter:brightness(1.12) }
+button:disabled { cursor:default; opacity:.5 }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+.primary { background:var(--accent); color:#071419; border-color:transparent }
+input,select,textarea { display:block; width:100%; margin-top:6px; min-width:0 }
+input[type=checkbox] { width:18px; height:18px; display:inline; accent-color:var(--accent); margin:0 6px 0 0; vertical-align:middle }
+textarea,code,.mono,pre { font:13px/1.65 ui-monospace,Consolas,monospace; tab-size:2 }
+textarea { resize:vertical }
+label { display:block; font-size:14px; font-weight:550; color:#dbe3ea }
+.cols { display:grid; grid-template-columns:repeat(auto-fit,minmax(84px,1fr)); gap:10px }
+.note,details,li { font-size:13px; color:var(--muted); overflow-wrap:anywhere }
+summary { cursor:pointer; font-weight:600; color:var(--ink) }
+details p { margin-top:8px }
+strong,b,a { color:var(--accent) }
+.warn { color:#ffc487 }
+.error { margin:16px 0; background:#351f29; color:#ffc1ba; border-radius:8px; padding:12px; overflow-wrap:anywhere }
+.error:empty { display:none }
+.stats { display:flex; flex-wrap:wrap; gap:10px; margin:16px 0; }
+.stat { background:#0e151f; padding:13px 16px; flex:1; border-radius:9px; min-width:100px; }
+.stat b { display:block; line-height:1.3; font-size:24px; font-weight:650; letter-spacing:-.8px; font-variant-numeric:tabular-nums }
+.scroll { max-height:425px; overflow:auto; border-radius:8px; border:1px solid var(--line); margin:14px 0 }
+table { width:100%; border-collapse:collapse; font-size:13px; text-align:left; font-variant-numeric:tabular-nums }
+td,th { padding:10px 12px; overflow-wrap:anywhere; border-bottom:1px solid var(--line) }
+th { position:sticky; top:0; background:#202b38; white-space:nowrap; z-index:1 }
+tr:hover { background:#1c2935 }
+canvas { width:100%; height:auto; display:block; background:var(--deep); border-radius:8px }
+footer { max-width:none; padding-top:26px; margin-top:34px; border-top:1px solid var(--line); letter-spacing:.65px; font-size:10px }
+[hidden] {display:none!important}
+@media(max-width:820px){.split{grid-template-columns:1fr} section{padding:16px} header{padding-bottom:16px} .intro{margin:26px 0} .row{gap:8px} }
+@media print{body,section,main{background:white;color:black}button,footer,header,.intro,.controls,.error{display:none} .split{display:block} .scroll{max-height:none;overflow:visible}th,td,p,strong,b,small{color:black}tr{break-inside:avoid}}
+
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1 1h9v9H1zM13 1h9v9h-9zM1 13h9v9H1zM14 14h7v7h-7z"/></svg>AnvilDelta</div>
+<span class="badge">Java edition &nbsp; / &nbsp; Offline tool</span>
+</header>
+<div class="intro">
+<span class="tag">World backups</span>
+<h1>What changed in this region?</h1>
+<p>Compare two Java Edition .mca files. Spot new, missing and rewritten chunks, then jump from a cell to its world coordinates.</p>
+</div>
+<div class="error" role="alert" id="error"></div>
+<div class="split">
+<section class="flow controls">
+<h2>Region pair</h2>
+<label>Older backup<input id="old" type="file" accept=".mca"></label>
+<label>Newer backup<input id="next" type="file" accept=".mca"></label>
+<p class="note">Choose matching filenames from the same dimension and folder type. Use copies from closed saves, up to 128 MiB each.</p>
+<div class="row"><button class="primary" id="run">Compare backups</button><button id="demo">Demo</button></div>
+<details><summary>Reading the result</summary><p>Rewritten means the stored bytes differ. A new compression method or routine save can cause this. External chunks use separate .mcc files and stay unverified. Inspect marks a header problem.</p></details>
+</section>
+<section>
+<div class="row"><h2 id="title"></h2><button id="export">Export CSV</button></div>
+<div id="stats" class="stats"></div>
+<canvas width="640" height="640" id="map" aria-label="32 by 32 chunk map, north at top. Select a cell for coordinates."></canvas>
+<div id="legend" class="row note" style="margin:12px 0"></div>
+<div id="detail" aria-live="polite" class="mono"></div>
+</section>
+</div>
+<section>
+<div class="row"><h2>Chunk records</h2><label>Show <select id="filter"><option>Differences</option><option>All</option></select></label></div>
+<div id="list"></div>
+</section>
+
+<footer><span>Local processing · No uploads</span><span>Independent community tool · Unofficial</span></footer>
+</main>
+<script src="engine.js"></script>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const num = value => value.toLocaleString('en-US');
+const esc = value => String(value).replace(/[&<>"']/g, c =>
+    ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[c]);
+function stats(values) {
+    el('stats').innerHTML = Object.entries(values).map(([k,v]) =>
+        '<div class="stat"><small>'+esc(k)+'</small><b>'+esc(typeof v==='number'?num(v):v)+'</b></div>').join('');
+}
+function table(head, rows) {
+    const row = (cells,tag) => '<tr>'+cells.map(c=>'<'+tag+'>'+esc(c)+'</'+tag+'>').join('')+'</tr>';
+    return '<div class="scroll"><table><thead>'+row(head,'th')+'</thead><tbody>'+
+        rows.map(cells=>row(cells,'td')).join('')+'</tbody></table></div>';
+}
+function download(name, content, type='text/plain;charset=utf-8') {
+    const url = URL.createObjectURL(new Blob([content],{type}));
+    const a = document.createElement('a');
+    a.href=url;
+    a.download=name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function csv(name, rows) {
+    const field = value => {
+        let s=String(value);
+        if (typeof value==='string' && /^\s*[=+@-]/.test(s)) s="'"+s;
+        return '"'+s.replaceAll('"','""')+'"';
+    };
+    download(name,rows.map(r=>r.map(field).join(',')).join('\r\n'),'text/csv;charset=utf-8');
+}
+function action(id, fn, event='click') {
+    el(id).addEventListener(event,async e=>{
+        el('error').textContent='';
+        try { await fn(e); }
+        catch (err) { el('error').textContent=err.message || String(err); }
+    });
+}
+
+const colors={'New':'#63e4cc','Missing':'#ff8686','Rewritten':'#efc364','Time only':'#a598ff','Inspect':'#fd87d5','External':'#85c7ff','Same':'#43566a','Empty':'#202833'};
+const map=el('map'), ctx=map.getContext('2d');
+let records=[], revision=0;
+const date=t=>t ? new Date(t*1000).toISOString().replace('.000Z','Z') : '—';
+const headers=['Chunk X','Chunk Z','Min X','Min Z','State','Old UTC','New UTC','Old issue','New issue'];
+const row=r=>[r.x,r.z,r.x*16,r.z*16,r.state,date(r.a.stamp),date(r.b.stamp),r.a.issue,r.b.issue];
+for (const [state,color] of Object.entries(colors)) {
+    el('legend').innerHTML+='<span><span style="color:'+color+'">■</span> '+state+'</span>';
+    el('filter').add(new Option(state,state));
+}
+function showRecords() {
+    const f=el('filter').value;
+    const selected=records.filter(r=>f==='All'||r.state===f||
+        (f==='Differences' && !['Same','Empty'].includes(r.state)));
+    el('list').innerHTML=selected.length ? table(headers,selected.map(row)) : '<p>No matching records.</p>';
+}
+function draw(selected) {
+    ctx.clearRect(0,0,640,640);
+    records.forEach((r,i)=>{
+        const x=i%32*20,z=Math.floor(i/32)*20;
+        ctx.fillStyle=colors[r.state];
+        ctx.fillRect(x+1,z+1,18,18);
+        if (selected===i) {
+            ctx.strokeStyle='white';
+            ctx.lineWidth=2;
+            ctx.strokeRect(x+1,z+1,18,18);
+        }
+    });
+    const r=records[selected];
+    el('detail').textContent=r.state+' · Chunk '+r.x+', '+r.z+' · X '+r.x*16+'…'+(r.x*16+15)+
+        ' · Z '+r.z*16+'…'+(r.z*16+15)+' · '+[r.a.issue,r.b.issue].filter(Boolean).join(' / ');
+}
+function load(a,b,coords,name) {
+    records=Anvil.compare(a,b,...coords);
+    el('title').textContent=name;
+    const counts={New:0,Missing:0,Rewritten:0,'Time only':0};
+    for(const r of records) if(Object.hasOwn(counts,r.state)) counts[r.state]++;
+    stats(counts);
+    el('filter').value='Differences';
+    draw(Math.max(0,records.findIndex(r=>r.state==='Rewritten')));
+    showRecords();
+}
+function demo() {
+    revision++;
+    load(Anvil.example(false),Anvil.example(true),[-1,2],'Demo · r.-1.2.mca');
+}
+action('demo',demo);
+action('filter',showRecords,'change');
+action('map',e=>{
+    const r=map.getBoundingClientRect();
+    const cell=(v,size)=>Math.max(0,Math.min(31,Math.floor(32*v/size)));
+    draw(cell(e.clientX-r.left,r.width)+32*cell(e.clientY-r.top,r.height));
+});
+action('run',async()=>{
+    const rev=++revision;
+    const a=el('old').files[0], b=el('next').files[0];
+    if (!a || !b) throw Error('Select both files. The previous comparison is still displayed.');
+    if(a.name!==b.name) throw Error('The files must have matching region names.');
+    if(Math.max(a.size,b.size)>128*1024*1024) throw Error('A file exceeds 128 MiB.');
+    const coords=Anvil.regionName(a.name);
+    const buffers=await Promise.all([a.arrayBuffer(),b.arrayBuffer()]);
+    if (rev===revision) load(...buffers.map(b=>new Uint8Array(b)),coords,a.name);
+});
+action('export',()=>csv('chunks.csv',[headers,...records.map(row)]));
+demo();
+
+</script>
+</body>
+</html>
