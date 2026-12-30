@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "anvildelta",
+  "version": "1.0.0",
+  "name": "AnvilDelta",
+  "environment": "client",
+  "authors": [
+    "PlutoClient"
+  ],
+  "license": "MIT",
+  "description": "Compare two Minecraft Java region backups in game. See changed chunk payloads, header issues, save times and block coordinates on a 32\u00d732 map.",
+  "contact": {
+    "sources": "https://github.com/PlutoClient/AnvilDelta",
+    "issues": "https://github.com/PlutoClient/AnvilDelta/issues"
+  },
+  "entrypoints": {
+    "client": [
+      "dev.plutoclient.anvildelta.Client"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.14",
+    "fabric-api": ">=0.116.5",
+    "minecraft": "1.21.1",
+    "java": ">=21"
+  }
+}
